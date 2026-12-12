@@ -1,0 +1,85 @@
+modules:
+  rovo:mcp:
+    - key: monday-list-mcp
+      name: Monday List
+      tools:
+        - get-monday-list
+        - explain-blockers
+        - get-team-load
+  action:
+    - key: get-monday-list
+      name: Get Monday list
+      function: getMondayList
+      actionVerb: GET
+      description: Ranked to-do list for a Jira project. Blockers that hold up the most work, overdue, unowned high-priority, stale and due-soon issues. Already ordered by urgency; keep the order.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: "Jira project key such as OPS. Leave empty for all projects the app
+            can see."
+        limit:
+          title: Number of items
+          type: integer
+          required: false
+          description: "How many to-dos to return, 1 to 20. Default 7."
+    - key: explain-blockers
+      name: Explain blockers
+      function: explainBlockers
+      actionVerb: GET
+      description: Follows the is-blocked-by links of one Jira issue down to the open issues nothing else blocks, and says which one to start with.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: "The Jira issue to check, such as OPS-12."
+    - key: get-team-load
+      name: Get team load
+      function: getTeamLoad
+      actionVerb: GET
+      description: Open, in-progress, overdue, high-priority and blocking issues per person in a Jira project, most overdue first.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: "Jira project key such as OPS. Leave empty for all projects the app
+            can see."
+  jira:globalPage:
+    - key: monday-list-page
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: Monday List
+  function:
+    - key: getMondayList
+      handler: tools.getMondayList
+    - key: explainBlockers
+      handler: tools.explainBlockers
+    - key: getTeamLoad
+      handler: tools.getTeamLoad
+    - key: resolver
+      handler: resolvers.handler
+resources:
+  - key: main
+    path: src/frontend/index.jsx
+permissions:
+  scopes:
+    - read:jira-work
+    - read:jira-user
+app:
+  rovo:
+    tag: monday
+    description: Ranked Jira to-do list, blocker chains and team load
+    keywords:
+      - priorities
+      - blockers
+      - workload
+  id: ari:cloud:ecosystem::app/445839d1-6ba4-402e-833d-e80b1e45fed2
+  runtime:
+    name: nodejs22.x
+    memoryMB: 256
+    architecture: arm64
