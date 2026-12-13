@@ -24,6 +24,10 @@ It ships two ways from one Forge app:
   - `explain-blockers` (issue key: follows the chain down to the issue to start with)
   - `get-team-load` (open, overdue, high-priority and blocking issues per person)
 
+## Agent skill
+
+[`skill.md`](skill.md) is an open-source skill file for third-party agents (Claude, Cursor and others). It tells the agent when to call each tool, to keep the ranked order, and how to combine the tools to plan a week.
+
 ## Why the ranking is in code
 
 When an agent gets raw issues and is asked "what's most urgent?", it ranks by whatever the user mentioned last, misses blocker chains and changes its mind between runs. Monday List does the ranking deterministically in `src/rank.js` and hands the agent an ordered list with the instruction to keep the order. The model does what it is good at (choosing the tool, phrasing the answer) and the order of the list stays correct and testable.
